@@ -1,0 +1,49 @@
+# Türsteher: Nutzer sehen nur die SDT-Oberfläche.
+# Durchgelassen werden nur API und Dateien von ERPNext; /app, /desk, /login usw.
+# beantwortet die Oberfläche selbst (sie leitet zur SDT-Startseite um).
+server {
+	listen 80;
+	server_name _;
+	root /usr/share/nginx/html;
+	client_max_body_size 50m;
+
+	add_header X-Content-Type-Options nosniff always;
+	add_header Referrer-Policy same-origin always;
+
+	set $erp http://${SDT_ERP};
+
+	location ~ ^/(api|assets|files|private/files)/ {
+		proxy_pass $erp;
+		proxy_set_header X-SDT-Oberflaeche 1;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_read_timeout 120s;
+	}
+
+	# Live-Meldungen (später für den Aufgabenbereich)
+	location /socket.io {
+		proxy_pass $erp;
+		proxy_http_version 1.1;
+		proxy_set_header Upgrade $http_upgrade;
+		proxy_set_header Connection "upgrade";
+	}
+
+	# Übergang bis Etappe B: die bestehende SDT-Einrichtungsseite
+	location = /einrichtung {
+		proxy_pass $erp;
+		proxy_set_header X-SDT-Oberflaeche 1;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	}
+
+	# Eigene Dateien der Oberfläche lange cachen (Namen ändern sich bei jedem Bau)
+	location /_sdt/ {
+		expires 1y;
+		add_header Cache-Control "public, immutable";
+	}
+
+	# Alles andere: die Oberfläche
+	location / {
+		try_files $uri /index.html;
+		add_header Cache-Control "no-cache";
+	}
+}
