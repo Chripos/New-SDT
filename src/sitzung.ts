@@ -6,6 +6,18 @@ export interface Reiter {
 	label: string;
 	icon: string;
 	hilfe?: string;
+	/** verkauf | arbeit | geld | betrieb, null für Startseite/Aufgaben/Einstellungen */
+	bereich?: string | null;
+}
+
+export interface Groesse {
+	schluessel: "solo" | "team" | "betrieb" | "mittelstand";
+	name: string;
+	personen_von?: number;
+	personen_bis?: number;
+	/** true: Reiter sind nach Bereichen sortiert, mit Überschriften zeigen */
+	gruppiert: boolean;
+	bereiche: { schluessel: string; name: string }[];
 }
 
 export interface Erklaerung {
@@ -18,7 +30,7 @@ export interface Sitzung {
 	angemeldet: boolean;
 	csrf?: string;
 	benutzer?: { email: string; name: string; chef: boolean };
-	betrieb?: { firma: string; branche: string; logo: string; allein: boolean };
+	betrieb?: { firma: string; branche: string; logo: string; allein: boolean; groesse?: Groesse | null };
 	reiter?: Reiter[];
 	erklaerungen?: Record<string, Erklaerung>;
 	begriffe?: Record<string, string>;

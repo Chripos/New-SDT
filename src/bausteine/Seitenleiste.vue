@@ -8,6 +8,18 @@ defineProps<{ offen: boolean }>();
 defineEmits<{ zu: [] }>();
 
 const reiter = computed(() => sitzung.daten.reiter || []);
+
+// Ab Mittelstand: Reiter nach Bereichen (Verkauf, Arbeit, Geld, Betrieb) mit Überschrift.
+const gruppen = computed(() => {
+	const g = sitzung.daten.betrieb?.groesse;
+	if (!g?.gruppiert) return [{ name: "", reiter: reiter.value }];
+	const ohne = reiter.value.filter((r) => !r.bereich);
+	return [
+		{ name: "", reiter: ohne.filter((r) => r.id === "start") },
+		...g.bereiche.map((b) => ({ name: b.name, reiter: reiter.value.filter((r) => r.bereich === b.schluessel) })),
+		{ name: "", reiter: ohne.filter((r) => r.id !== "start") },
+	].filter((x) => x.reiter.length);
+});
 const betrieb = computed(() => sitzung.daten.betrieb);
 const ziel = (id: string) => (id === "start" ? "/" : `/r/${id}`);
 </script>
@@ -22,14 +34,17 @@ const ziel = (id: string) => (id === "start" ? "/" : `/r/${id}`);
 				<span>{{ betrieb?.branche }}</span>
 			</div>
 		</div>
-		<ul>
-			<li v-for="r in reiter" :key="r.id">
-				<router-link :to="ziel(r.id)" class="reiter" :title="r.hilfe" @click="$emit('zu')">
-					<Symbol :name="r.icon" />
-					<span>{{ r.label }}</span>
-				</router-link>
-			</li>
-		</ul>
+		<template v-for="(g, i) in gruppen" :key="i">
+			<h2 v-if="g.name" class="bereich">{{ g.name }}</h2>
+			<ul :class="{ abstand: i > 0 && !g.name }">
+				<li v-for="r in g.reiter" :key="r.id">
+					<router-link :to="ziel(r.id)" class="reiter" :title="r.hilfe" @click="$emit('zu')">
+						<Symbol :name="r.icon" />
+						<span>{{ r.label }}</span>
+					</router-link>
+				</li>
+			</ul>
+		</template>
 	</nav>
 </template>
 
@@ -79,6 +94,19 @@ ul {
 	padding: 0;
 	display: grid;
 	gap: 3px;
+}
+.bereich {
+	margin: 18px 12px 6px;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--stahl-300);
+}
+ul.abstand {
+	margin-top: 14px;
+	padding-top: 14px;
+	border-top: 1px solid var(--stahl-600);
 }
 .reiter {
 	display: flex;
