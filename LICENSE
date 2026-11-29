@@ -1,0 +1,15 @@
+SDT · Super Duper Team – Oberfläche
+Copyright (c) 2026 SDT · Super Duper Team. Alle Rechte vorbehalten.
+
+Diese Software (Quelltext, Gestaltung, Texte, Logos) ist urheberrechtlich
+geschützt. Vervielfältigung, Bearbeitung, Weitergabe oder öffentliche
+Zugänglichmachung ohne vorherige schriftliche Genehmigung sind untersagt.
+
+Die Oberfläche ist ein eigenständiges Programm. Sie enthält keinen Code von
+ERPNext und kommuniziert mit dem SDT-Hintergrundsystem (Frappe/ERPNext,
+GPL-3.0, Repo sdt-app) ausschließlich über dessen HTTP-Schnittstelle.
+
+Eingebundene Fremdbibliotheken behalten ihre eigenen Lizenzen
+(Vue, Vue Router, Vite: MIT; Lucide-Symbole: ISC).
+
+Hinweis: Diese Lizenztrennung ist vor einem Verkauf anwaltlich zu prüfen.
