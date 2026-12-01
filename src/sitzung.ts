@@ -6,6 +6,9 @@ export interface Reiter {
 	label: string;
 	icon: string;
 	hilfe?: string;
+	/** Was im Hintergrundsystem dahinter liegt (DocType, Page, Workspace) */
+	typ?: string;
+	ziel?: string;
 	/** verkauf | arbeit | geld | betrieb, null für Startseite/Aufgaben/Einstellungen */
 	bereich?: string | null;
 }
