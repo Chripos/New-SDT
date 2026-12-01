@@ -1,0 +1,396 @@
+{
+ "dachdecker": {
+  "angemeldet": true,
+  "csrf": "muster",
+  "benutzer": {
+   "email": "chef@musterdach.example",
+   "name": "Max Mustermann",
+   "chef": true
+  },
+  "betrieb": {
+   "firma": "Musterdach GmbH",
+   "branche": "Dachdecker",
+   "logo": "/files/musterdach-logo.svg",
+   "allein": false
+  },
+  "reiter": [
+   {
+    "id": "start",
+    "label": "Startseite",
+    "icon": "home",
+    "typ": "Page",
+    "ziel": "sdt-start",
+    "hilfe": "Deine Übersicht: offene Rechnungen, Umsatz, Schnellaktionen und was zuletzt erledigt wurde."
+   },
+   {
+    "id": "kunden",
+    "label": "Kunden",
+    "icon": "users",
+    "typ": "DocType",
+    "ziel": "Customer",
+    "hilfe": "Alle Kunden mit Kontaktdaten und Rechnungen an einer Stelle."
+   },
+   {
+    "id": "anfragen",
+    "label": "Neue Aufträge",
+    "icon": "inbox",
+    "typ": "DocType",
+    "ziel": "Lead",
+    "hilfe": "Neue Anfragen per Telefon, E-Mail oder Website. Mit einem Klick geht es weiter."
+   },
+   {
+    "id": "angebote",
+    "label": "Angebote",
+    "icon": "file-text",
+    "typ": "DocType",
+    "ziel": "Quotation",
+    "hilfe": "Angebote erstellen und verschicken. Kommt die Zusage, wird daraus ein Auftrag."
+   },
+   {
+    "id": "auftraege",
+    "label": "Arbeitsaufträge",
+    "icon": "tool",
+    "typ": "DocType",
+    "ziel": "Sales Order",
+    "hilfe": "Was ist zu tun, wo, von wem? Mitarbeiter sehen hier ihre Aufträge."
+   },
+   {
+    "id": "spezial",
+    "label": "Aufmaß",
+    "icon": "ruler",
+    "typ": "DocType",
+    "ziel": "Project",
+    "hilfe": "Dach aufmessen: Flächen in m² mit Neigung, First, Traufe, Ortgang und Kehle in Metern. Daraus entstehen Material und Angebot."
+   },
+   {
+    "id": "rechnungen",
+    "label": "Rechnungen",
+    "icon": "receipt",
+    "typ": "DocType",
+    "ziel": "Sales Invoice",
+    "hilfe": "Rechnungen schreiben, als E-Rechnung verschicken, Zahlungen prüfen und erinnern."
+   },
+   {
+    "id": "mitarbeiter",
+    "label": "Mitarbeiter",
+    "icon": "user",
+    "typ": "DocType",
+    "ziel": "Employee",
+    "hilfe": "Mitarbeiter, Rollen und Einsatzplan.",
+    "nicht_allein": true
+   },
+   {
+    "id": "steuern",
+    "label": "Steuern und Buchhaltung",
+    "icon": "landmark",
+    "typ": "Workspace",
+    "ziel": "Invoicing",
+    "hilfe": "Buchhaltung, Umsatzsteuer und Export an den Steuerberater."
+   },
+   {
+    "id": "aufgaben",
+    "label": "Aufgaben",
+    "icon": "list-checks",
+    "typ": "DocType",
+    "ziel": "SDT Aufgabe",
+    "hilfe": "Was KI-Assistent und Automatik für dich erledigt haben, mit Haken pro Schritt."
+   },
+   {
+    "id": "einstellungen",
+    "label": "Einstellungen",
+    "icon": "settings",
+    "typ": "DocType",
+    "ziel": "SDT Einstellungen",
+    "hilfe": "Firma, Logo, Branche, Steuerberater und PIN. Änderungen nur mit PIN."
+   }
+  ],
+  "erklaerungen": {
+   "start": {
+    "titel": "Startseite",
+    "text": "Das ist deine Startseite. Hier siehst du auf einen Blick, was los ist.",
+    "punkte": [
+     "Oben stehen offene Rechnungen und dein Umsatz. Ein Klick öffnet die passende Liste.",
+     "Mit „Schnell erledigen“ legst du sofort etwas Neues an.",
+     "Unten siehst du, was Automatik und KI zuletzt für dich erledigt haben."
+    ],
+    "knopf": null
+   },
+   "kunden": {
+    "titel": "Kunden",
+    "text": "Hier stehen alle deine Kunden mit Kontaktdaten.",
+    "punkte": [
+     "Oben rechts legst du mit „Kunde hinzufügen“ einen neuen Eintrag an. Der Name reicht für den Anfang.",
+     "Ein Klick auf einen Namen zeigt Adresse, Kontaktdaten und Rechnungen an einer Stelle.",
+     "Wähle beim Anlegen „Privatperson“ oder „Firma“. Davon hängt ab, ob SDT eine E-Rechnung erzeugt."
+    ],
+    "knopf": null
+   },
+   "anfragen": {
+    "titel": "Neue Aufträge",
+    "text": "Hier sammeln sich neue Anfragen, egal ob per Telefon, E-Mail oder Website.",
+    "punkte": [
+     "Trag jede Anfrage sofort ein, dann geht nichts verloren.",
+     "Über „Erstellen“ machst du daraus mit einem Klick den nächsten Schritt.",
+     "Die Startseite zeigt dir, wie viele noch offen sind."
+    ],
+    "knopf": null
+   },
+   "angebote": {
+    "titel": "Angebote",
+    "text": "Hier schreibst du Angebote und schickst sie per E-Mail oder als PDF.",
+    "punkte": [
+     "Wähle die Leistungen aus deiner Liste. Preise und Steuer setzt SDT automatisch ein.",
+     "Kommt die Zusage, wird daraus über „Erstellen“ ein Auftrag. Alle Positionen werden übernommen.",
+     "Ein Angebot bleibt änderbar, bis du es abschickst."
+    ],
+    "knopf": null
+   },
+   "auftraege": {
+    "titel": "Arbeitsaufträge",
+    "text": "Hier steht, was zu tun ist: was, wann und von wem.",
+    "punkte": [
+     "Ein Auftrag entsteht meist aus einem angenommenen Angebot.",
+     "Ist die Arbeit erledigt, wird daraus über „Erstellen“ die Rechnung."
+    ],
+    "knopf": null
+   },
+   "spezial": {
+    "titel": "Aufmaß",
+    "text": "Dach aufmessen: Flächen in m² mit Neigung, First, Traufe, Ortgang und Kehle in Metern. Daraus entstehen Material und Angebot.",
+    "punkte": [],
+    "knopf": null
+   },
+   "rechnungen": {
+    "titel": "Rechnungen",
+    "text": "Hier stehen alle deine Rechnungen.",
+    "punkte": [
+     "Oben rechts schreibst du mit „… hinzufügen“ eine neue Rechnung.",
+     "Ein Entwurf lässt sich noch ändern. Gebucht ist sie endgültig, so will es das Gesetz (GoBD).",
+     "Bei Firmen hängt SDT die E-Rechnung automatisch an. Privatpersonen bekommen ein PDF."
+    ],
+    "knopf": null
+   },
+   "mitarbeiter": {
+    "titel": "Mitarbeiter",
+    "text": "Hier verwaltest du dein Team.",
+    "punkte": [
+     "Lege Mitarbeiter an und lade sie mit eigenem Zugang zu SDT ein.",
+     "Jeder bekommt eine Rolle und sieht nur, was er für seine Arbeit braucht."
+    ],
+    "knopf": null
+   },
+   "steuern": {
+    "titel": "Steuern und Buchhaltung",
+    "text": "Buchhaltung und Steuern: die Zahlen für dich und deinen Steuerberater.",
+    "punkte": [
+     "Jede gebuchte Rechnung landet automatisch in der Buchhaltung. Du musst nichts doppelt eintragen.",
+     "SDT zeigt dir Zahlen und Hinweise. Beraten darf nur dein Steuerberater."
+    ],
+    "knopf": null
+   },
+   "aufgaben": {
+    "titel": "Aufgaben",
+    "text": "Hier steht alles, was Automatik und KI für dich erledigt haben, mit einem Haken pro Schritt.",
+    "punkte": [
+     "„Ansehen“ öffnet das Ergebnis im Kontrollfenster. So prüfst du in Ruhe.",
+     "Rot heißt: Hier hat etwas nicht geklappt. Schau kurz drauf."
+    ],
+    "knopf": null
+   },
+   "einstellungen": {
+    "titel": "Einstellungen",
+    "text": "Firma, Logo, Branche, Steuerberater und PIN.",
+    "punkte": [
+     "Speichern geht nur mit deiner Änderungs-PIN.",
+     "Lieber Schritt für Schritt? Der Einrichtungs-Assistent führt dich noch einmal durch alles."
+    ],
+    "knopf": {
+     "label": "Einrichtungs-Assistent öffnen",
+     "ziel": "/einrichtung"
+    }
+   }
+  },
+  "begriffe": {},
+  "einrichtung": false,
+  "intro": false,
+  "ueber": {
+   "name": "SDT · Super Duper Team",
+   "zeile": "Die Verwaltung für deinen Betrieb, alles an einem Ort.",
+   "version": "0.1.0"
+  }
+ },
+ "massage": {
+  "angemeldet": true,
+  "csrf": "muster",
+  "benutzer": {
+   "email": "lena@massage-sommer.example",
+   "name": "Lena Sommer",
+   "chef": true
+  },
+  "betrieb": {
+   "firma": "Massage Sommer",
+   "branche": "Massage und Therapie",
+   "logo": "/files/massage-logo.svg",
+   "allein": true
+  },
+  "reiter": [
+   {
+    "id": "start",
+    "label": "Startseite",
+    "icon": "home",
+    "typ": "Page",
+    "ziel": "sdt-start",
+    "hilfe": "Deine Übersicht: offene Rechnungen, Umsatz, Schnellaktionen und was zuletzt erledigt wurde."
+   },
+   {
+    "id": "kunden",
+    "label": "Klienten",
+    "icon": "users",
+    "typ": "DocType",
+    "ziel": "Customer",
+    "hilfe": "Alle Klienten mit Kontaktdaten und Rechnungen an einer Stelle."
+   },
+   {
+    "id": "anfragen",
+    "label": "Buchungsanfragen",
+    "icon": "inbox",
+    "typ": "DocType",
+    "ziel": "Lead",
+    "hilfe": "Neue Buchungsanfragen per Telefon, E-Mail oder Website. Mit einem Klick geht es weiter."
+   },
+   {
+    "id": "spezial",
+    "label": "Termine",
+    "icon": "calendar",
+    "typ": "URL",
+    "ziel": "/desk/event/view/calendar",
+    "hilfe": "Deine Behandlungstermine, in der Praxis oder als Hausbesuch. Die Anfahrt wird mit Kilometern berechnet."
+   },
+   {
+    "id": "rechnungen",
+    "label": "Rechnungen",
+    "icon": "receipt",
+    "typ": "DocType",
+    "ziel": "Sales Invoice",
+    "hilfe": "Rechnungen schreiben, als E-Rechnung verschicken, Zahlungen prüfen und erinnern."
+   },
+   {
+    "id": "steuern",
+    "label": "Steuern und Buchhaltung",
+    "icon": "landmark",
+    "typ": "Workspace",
+    "ziel": "Invoicing",
+    "hilfe": "Buchhaltung, Umsatzsteuer und Export an den Steuerberater."
+   },
+   {
+    "id": "aufgaben",
+    "label": "Aufgaben",
+    "icon": "list-checks",
+    "typ": "DocType",
+    "ziel": "SDT Aufgabe",
+    "hilfe": "Was KI-Assistent und Automatik für dich erledigt haben, mit Haken pro Schritt."
+   },
+   {
+    "id": "einstellungen",
+    "label": "Einstellungen",
+    "icon": "settings",
+    "typ": "DocType",
+    "ziel": "SDT Einstellungen",
+    "hilfe": "Firma, Logo, Branche, Steuerberater und PIN. Änderungen nur mit PIN."
+   }
+  ],
+  "erklaerungen": {
+   "start": {
+    "titel": "Startseite",
+    "text": "Das ist deine Startseite. Hier siehst du auf einen Blick, was los ist.",
+    "punkte": [
+     "Oben stehen offene Rechnungen und dein Umsatz. Ein Klick öffnet die passende Liste.",
+     "Mit „Schnell erledigen“ legst du sofort etwas Neues an.",
+     "Unten siehst du, was Automatik und KI zuletzt für dich erledigt haben."
+    ],
+    "knopf": null
+   },
+   "kunden": {
+    "titel": "Klienten",
+    "text": "Hier stehen alle deine Klienten mit Kontaktdaten.",
+    "punkte": [
+     "Oben rechts legst du mit „Klient hinzufügen“ einen neuen Eintrag an. Der Name reicht für den Anfang.",
+     "Ein Klick auf einen Namen zeigt Adresse, Kontaktdaten und Rechnungen an einer Stelle.",
+     "Wähle beim Anlegen „Privatperson“ oder „Firma“. Davon hängt ab, ob SDT eine E-Rechnung erzeugt."
+    ],
+    "knopf": null
+   },
+   "anfragen": {
+    "titel": "Buchungsanfragen",
+    "text": "Hier sammeln sich neue Buchungsanfragen, egal ob per Telefon, E-Mail oder Website.",
+    "punkte": [
+     "Trag jede Buchungsanfrage sofort ein, dann geht nichts verloren.",
+     "Über „Erstellen“ machst du daraus mit einem Klick den nächsten Schritt.",
+     "Die Startseite zeigt dir, wie viele noch offen sind."
+    ],
+    "knopf": null
+   },
+   "spezial": {
+    "titel": "Termine",
+    "text": "Deine Behandlungstermine, in der Praxis oder als Hausbesuch. Die Anfahrt wird mit Kilometern berechnet.",
+    "punkte": [],
+    "knopf": null
+   },
+   "rechnungen": {
+    "titel": "Rechnungen",
+    "text": "Hier stehen alle deine Rechnungen.",
+    "punkte": [
+     "Oben rechts schreibst du mit „… hinzufügen“ eine neue Rechnung.",
+     "Ein Entwurf lässt sich noch ändern. Gebucht ist sie endgültig, so will es das Gesetz (GoBD).",
+     "Bei Firmen hängt SDT die E-Rechnung automatisch an. Privatpersonen bekommen ein PDF."
+    ],
+    "knopf": null
+   },
+   "steuern": {
+    "titel": "Steuern und Buchhaltung",
+    "text": "Buchhaltung und Steuern: die Zahlen für dich und deinen Steuerberater.",
+    "punkte": [
+     "Jede gebuchte Rechnung landet automatisch in der Buchhaltung. Du musst nichts doppelt eintragen.",
+     "SDT zeigt dir Zahlen und Hinweise. Beraten darf nur dein Steuerberater."
+    ],
+    "knopf": null
+   },
+   "aufgaben": {
+    "titel": "Aufgaben",
+    "text": "Hier steht alles, was Automatik und KI für dich erledigt haben, mit einem Haken pro Schritt.",
+    "punkte": [
+     "„Ansehen“ öffnet das Ergebnis im Kontrollfenster. So prüfst du in Ruhe.",
+     "Rot heißt: Hier hat etwas nicht geklappt. Schau kurz drauf."
+    ],
+    "knopf": null
+   },
+   "einstellungen": {
+    "titel": "Einstellungen",
+    "text": "Firma, Logo, Branche, Steuerberater und PIN.",
+    "punkte": [
+     "Speichern geht nur mit deiner Änderungs-PIN.",
+     "Lieber Schritt für Schritt? Der Einrichtungs-Assistent führt dich noch einmal durch alles."
+    ],
+    "knopf": {
+     "label": "Einrichtungs-Assistent öffnen",
+     "ziel": "/einrichtung"
+    }
+   }
+  },
+  "begriffe": {
+   "Customer": "Klient",
+   "Customers": "Klienten",
+   "Customer Name": "Name des Klienten",
+   "Lead": "Buchungsanfrage",
+   "Leads": "Buchungsanfragen",
+   "Kundennummer": "Klientennummer"
+  },
+  "einrichtung": false,
+  "intro": false,
+  "ueber": {
+   "name": "SDT · Super Duper Team",
+   "zeile": "Die Verwaltung für deinen Betrieb, alles an einem Ort.",
+   "version": "0.1.0"
+  }
+ }
+}
