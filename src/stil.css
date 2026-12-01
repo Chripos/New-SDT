@@ -91,3 +91,55 @@ button {
 		--kopf-hoehe: 76px;
 	}
 }
+
+/* Formulare */
+.feld {
+	display: grid;
+	gap: 6px;
+	font-weight: 600;
+	font-size: 14px;
+}
+.feld small {
+	font-weight: 400;
+	color: var(--text-leise);
+}
+.feld input,
+.feld textarea,
+.suche input {
+	font: inherit;
+	font-weight: 400;
+	padding: 11px 13px;
+	border: 1px solid var(--linie);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--text);
+}
+.feld input:focus,
+.feld textarea:focus,
+.suche input:focus {
+	outline: none;
+	border-color: var(--gold);
+	box-shadow: 0 0 0 3px var(--gold-zart);
+}
+.fehlertext {
+	color: var(--fehler);
+	font-size: 14px;
+	margin: 0;
+}
+.knopf-leise {
+	background: var(--karte);
+	color: var(--text);
+	border-color: var(--linie);
+}
+.knopf-leise:hover {
+	border-color: var(--gold);
+}
+.knopf:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+.leer {
+	padding: 40px 24px;
+	text-align: center;
+	color: var(--text-leise);
+}

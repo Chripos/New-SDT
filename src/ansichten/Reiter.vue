@@ -1,24 +1,28 @@
 <script setup lang="ts">
 // Ein Reiter der Branche. In Etappe A nur Erklärung und Hinweis, Inhalte folgen ab Etappe C.
-import { computed } from "vue";
-import { ExternalLink } from "lucide-vue-next";
+import { computed, defineAsyncComponent, ref, type Component } from "vue";
+import { ExternalLink, CircleHelp } from "lucide-vue-next";
+import Fenster from "../bausteine/Fenster.vue";
+import { klassischUrl, slug } from "../klassisch";
 import Symbol from "../bausteine/Symbol.vue";
 import { sitzung } from "../sitzung";
 
-const props = defineProps<{ id: string }>();
+const props = defineProps<{ id: string; name?: string }>();
 const reiter = computed(() => sitzung.daten.reiter?.find((r) => r.id === props.id));
 const erklaerung = computed(() => sitzung.daten.erklaerungen?.[props.id]);
 
-// Übergang, solange ein Reiter noch keine eigene SDT-Seite hat: die fertige Liste
-// im Hintergrundsystem öffnen. Nur im Testbetrieb auf diesem Rechner (dort liegt
-// ERPNext auf dem Port der Oberfläche + 10, z. B. 8080 → 8090).
 const klassisch = computed(() => {
 	const r = reiter.value;
-	const { hostname, port, protocol } = window.location;
-	if (!r?.ziel || !["localhost", "127.0.0.1"].includes(hostname) || !port) return null;
-	const slug = r.typ === "Page" ? r.ziel : r.ziel.toLowerCase().replace(/ /g, "-");
-	return `${protocol}//${hostname}:${Number(port) + 10}/desk/${slug}`;
+	if (!r?.ziel) return null;
+	return klassischUrl(r.typ === "Page" ? r.ziel : slug(r.ziel));
 });
+
+// Reiter, die schon eine eigene SDT-Seite haben
+const SEITEN: Record<string, Component> = {
+	kunden: defineAsyncComponent(() => import("./kunden/KundenListe.vue")),
+};
+const KundeAnsicht = defineAsyncComponent(() => import("./kunden/KundeAnsicht.vue"));
+const hilfe = ref(false);
 
 const ETAPPE: Record<string, string> = {
 	kunden: "C", anfragen: "C", angebote: "C", rechnungen: "C",
@@ -28,7 +32,26 @@ const ETAPPE: Record<string, string> = {
 </script>
 
 <template>
-	<section v-if="reiter">
+	<section v-if="reiter && id === 'kunden' && name">
+		<KundeAnsicht :key="name" :name="name" />
+	</section>
+	<section v-else-if="reiter && SEITEN[id]">
+		<header class="kopf">
+			<span class="symbol"><Symbol :name="reiter.icon" :groesse="28" /></span>
+			<h1>{{ reiter.label }}</h1>
+			<button type="button" class="hilfe-knopf" :title="`Was ist ${reiter.label}?`" @click="hilfe = true">
+				<CircleHelp :size="20" /> <span>Erklärung</span>
+			</button>
+		</header>
+		<component :is="SEITEN[id]" />
+		<Fenster v-if="hilfe" :titel="reiter.label" @zu="hilfe = false">
+			<p class="hilfe-text">{{ erklaerung?.text || reiter.hilfe }}</p>
+			<ul v-if="erklaerung?.punkte?.length" class="hilfe-punkte">
+				<li v-for="p in erklaerung.punkte" :key="p">{{ p }}</li>
+			</ul>
+		</Fenster>
+	</section>
+	<section v-else-if="reiter">
 		<header class="kopf">
 			<span class="symbol"><Symbol :name="reiter.icon" :groesse="28" /></span>
 			<h1>{{ reiter.label }}</h1>
@@ -65,6 +88,31 @@ const ETAPPE: Record<string, string> = {
 .kopf h1 {
 	margin: 0;
 	font-size: 28px;
+}
+.hilfe-knopf {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: none;
+	border: 1px solid var(--linie);
+	border-radius: 999px;
+	padding: 7px 14px;
+	cursor: pointer;
+	color: var(--text-leise);
+	font-weight: 600;
+}
+.hilfe-knopf:hover {
+	border-color: var(--gold);
+	color: var(--text);
+}
+.hilfe-text {
+	margin: 0;
+}
+.hilfe-punkte {
+	margin: 12px 0 0;
+	padding-left: 20px;
+	color: var(--text-leise);
 }
 .symbol {
 	width: 52px;

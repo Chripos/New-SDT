@@ -122,7 +122,8 @@ ul.abstand {
 	background: var(--stahl-700);
 	color: #fff;
 }
-.reiter.router-link-exact-active {
+.reiter.router-link-exact-active,
+.reiter.router-link-active:not([href="/"]) {
 	background: var(--gold-zart);
 	color: var(--gold-hell);
 	box-shadow: inset 3px 0 0 var(--gold);

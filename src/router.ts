@@ -7,6 +7,7 @@ const router = createRouter({
 		{ path: "/anmelden", name: "anmelden", component: () => import("./ansichten/Anmelden.vue"), meta: { offen: true } },
 		{ path: "/", name: "start", component: () => import("./ansichten/Start.vue") },
 		{ path: "/r/:id", name: "reiter", component: () => import("./ansichten/Reiter.vue"), props: true },
+		{ path: "/r/:id/:name", name: "eintrag", component: () => import("./ansichten/Reiter.vue"), props: true },
 		// Alles andere (auch /app, /desk, /login von ERPNext) landet auf der Startseite.
 		{ path: "/:pfad(.*)*", redirect: "/" },
 	],
