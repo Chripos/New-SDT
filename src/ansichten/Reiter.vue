@@ -1,11 +1,15 @@
 <script setup lang="ts">
-// Ein Reiter der Branche. In Etappe A nur Erklärung und Hinweis, Inhalte folgen ab Etappe C.
-import { computed, defineAsyncComponent, ref, type Component } from "vue";
+// Ein Reiter der Branche: eigene SDT-Seite, wo es sie schon gibt, sonst Erklärung und klassische Ansicht.
+import { computed, defineAsyncComponent, h, ref, type Component } from "vue";
+import { useRoute } from "vue-router";
+import type { BelegArt } from "../belege";
 import { ExternalLink, CircleHelp } from "lucide-vue-next";
 import Fenster from "../bausteine/Fenster.vue";
 import { klassischUrl, slug } from "../klassisch";
 import Symbol from "../bausteine/Symbol.vue";
 import { sitzung } from "../sitzung";
+
+const BelegListe = defineAsyncComponent(() => import("./belege/BelegListe.vue"));
 
 const props = defineProps<{ id: string; name?: string }>();
 const reiter = computed(() => sitzung.daten.reiter?.find((r) => r.id === props.id));
@@ -20,8 +24,18 @@ const klassisch = computed(() => {
 // Reiter, die schon eine eigene SDT-Seite haben
 const SEITEN: Record<string, Component> = {
 	kunden: defineAsyncComponent(() => import("./kunden/KundenListe.vue")),
+	anfragen: defineAsyncComponent(() => import("./anfragen/AnfragenListe.vue")),
+	angebote: () => h(BelegListe, { art: "angebot" }),
+	rechnungen: () => h(BelegListe, { art: "rechnung" }),
 };
 const KundeAnsicht = defineAsyncComponent(() => import("./kunden/KundeAnsicht.vue"));
+const AnfrageAnsicht = defineAsyncComponent(() => import("./anfragen/AnfrageAnsicht.vue"));
+const BelegAnsicht = defineAsyncComponent(() => import("./belege/BelegAnsicht.vue"));
+const BelegEditor = defineAsyncComponent(() => import("./belege/BelegEditor.vue"));
+const BELEGART: Record<string, BelegArt> = { angebote: "angebot", rechnungen: "rechnung" };
+const route = useRoute();
+const art = computed(() => BELEGART[props.id]);
+const query = (k: string) => (typeof route.query[k] === "string" ? (route.query[k] as string) : undefined);
 const hilfe = ref(false);
 
 const ETAPPE: Record<string, string> = {
@@ -35,6 +49,18 @@ const ETAPPE: Record<string, string> = {
 	<section v-if="reiter && id === 'kunden' && name">
 		<KundeAnsicht :key="name" :name="name" />
 	</section>
+	<section v-else-if="reiter && id === 'anfragen' && name">
+		<AnfrageAnsicht :key="name" :name="name" />
+	</section>
+	<section v-else-if="reiter && art && name === 'neu'">
+		<BelegEditor :key="route.fullPath" :art="art" :kunde="query('kunde')" />
+	</section>
+	<section v-else-if="reiter && art && name && query('aendern')">
+		<BelegEditor :key="route.fullPath" :art="art" :name="name" />
+	</section>
+	<section v-else-if="reiter && art && name">
+		<BelegAnsicht :key="name" :art="art" :name="name" />
+	</section>
 	<section v-else-if="reiter && SEITEN[id]">
 		<header class="kopf">
 			<span class="symbol"><Symbol :name="reiter.icon" :groesse="28" /></span>
@@ -43,7 +69,7 @@ const ETAPPE: Record<string, string> = {
 				<CircleHelp :size="20" /> <span>Erklärung</span>
 			</button>
 		</header>
-		<component :is="SEITEN[id]" />
+		<component :is="SEITEN[id]" :key="id" />
 		<Fenster v-if="hilfe" :titel="reiter.label" @zu="hilfe = false">
 			<p class="hilfe-text">{{ erklaerung?.text || reiter.hilfe }}</p>
 			<ul v-if="erklaerung?.punkte?.length" class="hilfe-punkte">

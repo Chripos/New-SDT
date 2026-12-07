@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Ein Kunde auf einer Seite: Kontakt, Adresse, Geld, Angebote und Rechnungen.
 import { computed, onMounted, ref } from "vue";
-import { ArrowLeft, Pencil, Phone, Mail, MapPin, FileText, Receipt, StickyNote } from "lucide-vue-next";
+import { ArrowLeft, Plus, Pencil, Phone, Mail, MapPin, FileText, Receipt, StickyNote } from "lucide-vue-next";
 import { holen } from "../../api";
 import { datum, euro } from "../../format";
 import { useWoerter } from "../../woerter";
 import KundeFormular, { type KundeDaten } from "../../bausteine/KundeFormular.vue";
-import { klassischUrl } from "../../klassisch";
+import { useRouter } from "vue-router";
+import StatusMarke from "../../bausteine/StatusMarke.vue";
 
 interface Beleg { name: string; datum: string; betrag: number; offen?: number; status: string }
 interface Kunde extends KundeDaten {
@@ -29,7 +30,7 @@ async function laden() {
 	try {
 		k.value = await holen<Kunde>("sdt.kunden.ansehen", { name: props.name });
 	} catch (e: any) {
-		fehler.value = e?.status === 404 ? `Diesen ${w.value.kunde} gibt es nicht (mehr).` : e?.message || "Laden hat nicht geklappt.";
+		fehler.value = e?.status === 404 ? "Diesen Eintrag gibt es nicht (mehr)." : e?.message || "Laden hat nicht geklappt.";
 	}
 }
 onMounted(laden);
@@ -37,13 +38,9 @@ onMounted(laden);
 const kartenLink = computed(() =>
 	k.value?.strasse ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${k.value.strasse}, ${k.value.plz} ${k.value.ort}`)}` : "",
 );
-const statusFarbe = (s: string) =>
-	({ Bezahlt: "gruen", Angenommen: "gruen", "Überfällig": "rot", Offen: "gelb", "Teilweise bezahlt": "gelb", Verschickt: "gelb" })[s] || "grau";
-// Bis Angebote und Rechnungen eigene SDT-Seiten haben: in der klassischen Ansicht öffnen.
-function belegOeffnen(art: "quotation" | "sales-invoice", name: string) {
-	const url = klassischUrl(`${art}/${encodeURIComponent(name)}`);
-	if (url) window.open(url, "_blank", "noopener");
-}
+const router = useRouter();
+const belegOeffnen = (reiter: "angebote" | "rechnungen", name: string) => router.push(`/r/${reiter}/${encodeURIComponent(name)}`);
+const neuerBeleg = (reiter: "angebote" | "rechnungen") => router.push(`/r/${reiter}/neu?kunde=${encodeURIComponent(props.name)}`);
 function gespeichert() {
 	aendern.value = false;
 	laden();
@@ -84,22 +81,28 @@ function gespeichert() {
 			</section>
 		</div>
 
-		<section class="karte block">
-			<h2><FileText :size="18" /> Angebote</h2>
+		<section v-if="w.hat('angebote')" class="karte block">
+			<h2>
+				<FileText :size="18" /> Angebote
+				<button type="button" class="knopf knopf-leise klein" @click="neuerBeleg('angebote')"><Plus :size="15" /> Angebot schreiben</button>
+			</h2>
 			<table v-if="k.angebote.length">
-				<tr v-for="a in k.angebote" :key="a.name" class="klick" tabindex="0" @click="belegOeffnen('quotation', a.name)" @keydown.enter="belegOeffnen('quotation', a.name)">
+				<tr v-for="a in k.angebote" :key="a.name" class="klick" tabindex="0" @click="belegOeffnen('angebote', a.name)" @keydown.enter="belegOeffnen('angebote', a.name)">
 					<td>{{ a.name }}</td><td>{{ datum(a.datum) }}</td><td class="betrag">{{ euro(a.betrag) }}</td>
-					<td><span class="status" :class="statusFarbe(a.status)">{{ a.status }}</span></td>
+					<td class="r"><StatusMarke :status="a.status" /></td>
 				</tr>
 			</table>
 			<p v-else class="leise">Noch keine Angebote.</p>
 		</section>
 		<section class="karte block">
-			<h2><Receipt :size="18" /> Rechnungen</h2>
+			<h2>
+				<Receipt :size="18" /> Rechnungen
+				<button v-if="w.hat('rechnungen')" type="button" class="knopf knopf-leise klein" @click="neuerBeleg('rechnungen')"><Plus :size="15" /> Rechnung schreiben</button>
+			</h2>
 			<table v-if="k.rechnungen.length">
-				<tr v-for="r in k.rechnungen" :key="r.name" class="klick" tabindex="0" @click="belegOeffnen('sales-invoice', r.name)" @keydown.enter="belegOeffnen('sales-invoice', r.name)">
+				<tr v-for="r in k.rechnungen" :key="r.name" class="klick" tabindex="0" @click="belegOeffnen('rechnungen', r.name)" @keydown.enter="belegOeffnen('rechnungen', r.name)">
 					<td>{{ r.name }}</td><td>{{ datum(r.datum) }}</td><td class="betrag">{{ euro(r.betrag) }}</td>
-					<td><span class="status" :class="statusFarbe(r.status)">{{ r.status }}</span></td>
+					<td class="r"><StatusMarke :status="r.status" /></td>
 				</tr>
 			</table>
 			<p v-else class="leise">Noch keine Rechnungen.</p>
@@ -221,16 +224,14 @@ tr:last-child td {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 }
-.status {
-	font-size: 12.5px;
-	font-weight: 600;
-	padding: 3px 9px;
-	border-radius: 6px;
+.r {
+	text-align: right;
 }
-.gruen { background: #e3f4e8; color: #1d6b37; }
-.gelb { background: #fbf1d9; color: #7a5d1e; }
-.rot.status, .status.rot { background: #fbe4e2; color: #a12a20; }
-.grau { background: var(--flaeche); color: var(--text-leise); }
+.klein {
+	margin-left: auto;
+	padding: 5px 12px;
+	font-size: 13.5px;
+}
 @media (max-width: 760px) {
 	.raster {
 		grid-template-columns: 1fr;

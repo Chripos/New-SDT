@@ -9,6 +9,10 @@ export function useWoerter() {
 		return {
 			kunde: b.Customer || "Kunde",
 			kunden: reiter("kunden") || b.Customers || "Kunden",
+			anfrage: b.Lead || "Anfrage",
+			anfragen: reiter("anfragen") || b.Leads || "Anfragen",
+			/** Gibt es diesen Reiter in der Branche? (z. B. Massage ohne Angebote) */
+			hat: (id: string) => !!reiter(id),
 		};
 	});
 }

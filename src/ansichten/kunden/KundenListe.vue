@@ -79,7 +79,7 @@ function angelegt(name: string) {
 			<p v-if="suche">Nichts gefunden für „{{ suche }}“.</p>
 			<template v-else>
 				<p>Noch keine {{ w.kunden }} angelegt.</p>
-				<button type="button" class="knopf knopf-gold" @click="neu = true"><Plus :size="18" /> Ersten {{ w.kunde }} anlegen</button>
+				<button type="button" class="knopf knopf-gold" @click="neu = true"><Plus :size="18" /> {{ w.kunde }} anlegen</button>
 			</template>
 		</div>
 		<p v-if="laedt" class="leer">Einen Moment …</p>
