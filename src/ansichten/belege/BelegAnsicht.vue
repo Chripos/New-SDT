@@ -3,7 +3,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
-	ArrowLeft, Pencil, Check, FileDown, Trash2, Receipt, XCircle, Wallet, ShieldCheck, ShieldAlert, FileCode, FileText, User,
+	ArrowLeft, ClipboardList, Pencil, Check, FileDown, Trash2, Receipt, XCircle, Wallet, ShieldCheck, ShieldAlert, FileCode, FileText, User,
 } from "lucide-vue-next";
 import { holen, senden } from "../../api";
 import { datum, euro } from "../../format";
@@ -30,7 +30,7 @@ async function laden() {
 	try {
 		b.value = await holen<Beleg>(a.value.ansehen, { name: props.name });
 	} catch (e: any) {
-		fehler.value = e?.status === 404 ? `Dieses ${a.value.einzahl} gibt es nicht (mehr).` : e?.message || "Laden hat nicht geklappt.";
+		fehler.value = e?.status === 404 ? `${a.value.dieses} gibt es nicht (mehr).` : e?.message || "Laden hat nicht geklappt.";
 	}
 }
 onMounted(laden);
@@ -55,6 +55,8 @@ const buchen = () => tun("sdt.belege.rechnung_buchen", { name: props.name });
 const ablehnen = () => tun("sdt.belege.angebot_abgelehnt", { name: props.name, grund: grund.value });
 const loeschen = () =>
 	tun("sdt.belege.entwurf_loeschen", { art: props.art, name: props.name }, () => router.replace(`/r/${a.value.reiter}`));
+const auftragMachen = () =>
+	tun("sdt.auftraege.auftrag_aus_angebot", { name: props.name }, (r: string) => router.push(`/r/auftraege/${encodeURIComponent(r)}`));
 const rechnungMachen = () =>
 	tun("sdt.belege.rechnung_aus_angebot", { name: props.name }, (r: string) => router.push(`/r/rechnungen/${encodeURIComponent(r)}`));
 const zahlen = () =>
@@ -72,7 +74,8 @@ function oeffnenFenster(f: typeof fenster.value) {
 const aendern = () => router.push(`/r/${a.value.reiter}/${encodeURIComponent(props.name)}?aendern=1`);
 const kundeLink = computed(() => (b.value ? `/r/kunden/${encodeURIComponent(b.value.kunde)}` : ""));
 const istAngebot = computed(() => props.art === "angebot");
-const angebotOffen = computed(() => istAngebot.value && b.value && !b.value.entwurf && !b.value.rechnungen?.length);
+const angebotOffen = computed(() => istAngebot.value && b.value && !b.value.entwurf && !b.value.rechnungen?.length && !b.value.auftraege?.length);
+const mitAuftrag = computed(() => w.value.hat("auftraege"));
 // Beschreibung ohne Wiederholung des Titels (bei freien Positionen steht er als erste Zeile drin)
 const zusatz = (p: { name?: string; beschreibung: string }) => {
 	const t = (p.beschreibung || "").trim();
@@ -106,8 +109,16 @@ const eRechnungFehlt = computed(() => b.value?.e_rechnung && !b.value.e_rechnung
 				<button v-if="istAngebot" type="button" class="knopf knopf-gold" @click="oeffnenFenster('fertig')"><Check :size="17" /> Fertigstellen</button>
 				<button v-else type="button" class="knopf knopf-gold" @click="oeffnenFenster('buchen')"><Check :size="17" /> Rechnung buchen</button>
 			</template>
+			<template v-if="angebotOffen && mitAuftrag">
+				<button type="button" class="knopf knopf-gold" :disabled="laeuft" @click="auftragMachen">
+					<ClipboardList :size="17" /> {{ b.status === "Verschickt" ? `Zusage: ${w.auftrag} anlegen` : `Trotzdem ${w.auftrag} anlegen` }}
+				</button>
+				<button type="button" class="knopf knopf-leise" :disabled="laeuft" title="Für kleine Arbeiten: ohne Auftrag direkt abrechnen" @click="rechnungMachen">
+					<Receipt :size="17" /> Gleich Rechnung schreiben
+				</button>
+			</template>
 			<template v-if="angebotOffen">
-				<button type="button" class="knopf knopf-gold" :disabled="laeuft" @click="rechnungMachen">
+				<button v-if="!mitAuftrag" type="button" class="knopf knopf-gold" :disabled="laeuft" @click="rechnungMachen">
 					<Receipt :size="17" /> {{ b.status === "Verschickt" ? `${w.kunde} hat zugesagt: Rechnung erstellen` : "Trotzdem Rechnung erstellen" }}
 				</button>
 				<button v-if="b.status === 'Verschickt'" type="button" class="knopf knopf-leise" @click="oeffnenFenster('ablehnen')">
@@ -178,11 +189,16 @@ const eRechnungFehlt = computed(() => b.value?.e_rechnung && !b.value.e_rechnung
 				<span>{{ datum(z.datum) }}</span><span>{{ z.art }}</span><strong>{{ euro(z.betrag) }}</strong>
 			</div>
 		</section>
-		<section v-if="b.rechnungen?.length || (b.angebote?.length && w.hat('angebote'))" class="karte block">
+		<section v-if="b.rechnungen?.length || b.auftraege?.length || (b.angebote?.length && w.hat('angebote'))" class="karte block">
 			<h2>Gehört zusammen</h2>
 			<router-link v-for="r in b.rechnungen || []" :key="r" :to="`/r/rechnungen/${encodeURIComponent(r)}`" class="verweis">
 				<Receipt :size="17" /> Rechnung {{ r }}
 			</router-link>
+			<template v-if="mitAuftrag">
+				<router-link v-for="x in b.auftraege || []" :key="x" :to="`/r/auftraege/${encodeURIComponent(x)}`" class="verweis">
+					<ClipboardList :size="17" /> {{ w.auftrag }} {{ x }}
+				</router-link>
+			</template>
 			<template v-if="w.hat('angebote')">
 				<router-link v-for="q in b.angebote || []" :key="q" :to="`/r/angebote/${encodeURIComponent(q)}`" class="verweis">
 					<FileText :size="17" /> Angebot {{ q }}

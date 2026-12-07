@@ -27,8 +27,8 @@ const KLEIN = { dachdecker: false, massage: true };
 
 let nr = { angebot: 20, rechnung: 30 };
 const store = {
-	dachdecker: { anfragen: [], angebote: [], rechnungen: [] },
-	massage: { anfragen: [], angebote: [], rechnungen: [] },
+	dachdecker: { anfragen: [], angebote: [], rechnungen: [], auftraege: [] },
+	massage: { anfragen: [], angebote: [], rechnungen: [], auftraege: [] },
 };
 
 function summen(betrieb, positionen) {
@@ -45,7 +45,7 @@ function positionen(betrieb, roh) {
 }
 function status(b) {
 	if (b.entwurf) return "Entwurf";
-	if (b.art === "angebot") return b.abgelehnt ? "Abgelehnt" : b.rechnungen.length ? "Angenommen" : "Verschickt";
+	if (b.art === "angebot") return b.abgelehnt ? "Abgelehnt" : b.rechnungen.length || b.auftraege.length ? "Angenommen" : "Verschickt";
 	if (b.offen <= 0) return "Bezahlt";
 	if (b.bis < heute()) return "Überfällig";
 	return b.offen < b.summen.brutto ? "Teilweise bezahlt" : "Offen";
@@ -55,7 +55,7 @@ function neu(betrieb, art, kunde, kunde_name, datum, roh, extra = {}) {
 	const b = {
 		art, name: art === "angebot" ? `ANG-2026-00${++nr.angebot}` : `${betrieb === "massage" ? "MS" : "MD"}-2026-00${++nr.rechnung}`,
 		kunde, kunde_name, datum, bis: plus(datum, art === "angebot" ? 30 : 14), notiz: "", entwurf: true,
-		positionen: pos, summen: summen(betrieb, pos), rechnungen: [], angebote: [], zahlungen: [], offen: 0, ...extra,
+		positionen: pos, summen: summen(betrieb, pos), rechnungen: [], angebote: [], auftraege: [], zahlungen: [], offen: 0, ...extra,
 	};
 	store[betrieb][art === "angebot" ? "angebote" : "rechnungen"].unshift(b);
 	return b;
@@ -63,6 +63,32 @@ function neu(betrieb, art, kunde, kunde_name, datum, roh, extra = {}) {
 function buchen(b) {
 	b.entwurf = false;
 	if (b.art === "rechnung") b.offen = b.summen.brutto;
+}
+
+const MITARBEITER = {
+	dachdecker: [{ benutzer: "chef@musterdach.example", name: "Max Mustermann" }, { benutzer: "jonas@musterdach.example", name: "Jonas Weber" }, { benutzer: "ali@musterdach.example", name: "Ali Yilmaz" }],
+	massage: [{ benutzer: "lena@massage-sommer.example", name: "Lena Sommer" }],
+};
+let auftragNr = 40;
+function auftragNeu(betrieb, kunde, kunde_name, pos, extra = {}) {
+	const a = { name: `AUF-2026-00${++auftragNr}`, kunde, kunde_name, datum: heute(), beginn: "", ende: plus(heute(), 14), notiz: "", erledigt: false, erledigt_am: "", wer: [], positionen: pos, summen: summen(betrieb, pos), angebote: [], rechnungen: [], ...extra };
+	store[betrieb].auftraege.unshift(a);
+	return a;
+}
+function auftragStatus(betrieb, a) {
+	const r = store[betrieb].rechnungen.find((x) => a.rechnungen.includes(x.name));
+	if (r && !r.entwurf) return "Abgerechnet";
+	if (a.erledigt) return "Erledigt";
+	if (a.ende && a.ende < heute()) return "Verspätet";
+	if (a.beginn && a.beginn <= heute()) return "In Arbeit";
+	return "Geplant";
+}
+function auftragRechnung(betrieb, a) {
+	if (a.rechnungen.length) return a.rechnungen[0];
+	const r = neu(betrieb, "rechnung", a.kunde, a.kunde_name, heute(), a.positionen, { angebote: [...a.angebote], auftraege: [a.name] });
+	a.rechnungen.push(r.name);
+	for (const q of store[betrieb].angebote) if (a.angebote.includes(q.name)) q.rechnungen.push(r.name);
+	return r.name;
 }
 
 // Startbestand
@@ -83,6 +109,12 @@ function buchen(b) {
 	neu(d, "angebot", "Peter Schulz", "Peter Schulz", "2026-12-03", [{ leistung: "DACH-REP", menge: 12, preis: 18 }, { leistung: "STD-GESELLE", menge: 3, preis: 58 }]);
 	r = neu("massage", "rechnung", "Julia Hoffmann", "Julia Hoffmann", "2026-11-18", [{ leistung: "MAS-60", menge: 1, preis: 75 }]);
 	buchen(r);
+	q = store.dachdecker.angebote.find((x) => x.kunde === "Hausverwaltung Nord GmbH" && !x.entwurf);
+	const a1 = auftragNeu(d, q.kunde, q.kunde_name, q.positionen, { angebote: [q.name], beginn: plus(heute(), -2), ende: plus(heute(), 9),
+		notiz: "Schlüssel beim Hausmeister (Herr Brandt, EG links).\nGerüst kommt Montag 7 Uhr.\nAlte Ziegel in Container, nicht auf den Hof.", wer: ["jonas@musterdach.example", "ali@musterdach.example"] });
+	q.auftraege.push(a1.name);
+	auftragNeu(d, "Peter Schulz", "Peter Schulz", [{ leistung: "DACH-REP", name: "Reparatur Dachziegel", beschreibung: "", menge: 6, einheit: "Stück", preis: 18, summe: 108 }], { beginn: plus(heute(), 3), ende: plus(heute(), 3), notiz: "Ziegel über der Gaube verrutscht", wer: ["jonas@musterdach.example"] });
+	auftragNeu(d, "Familie Becker", "Familie Becker", [{ leistung: "STD-GESELLE", name: "Arbeitsstunde Geselle", beschreibung: "", menge: 4, einheit: "Std.", preis: 58, summe: 232 }], { beginn: plus(heute(), -6), ende: plus(heute(), -1), notiz: "Dachfenster abdichten" });
 	store.dachdecker.anfragen.push(
 		{ name: "CRM-LEAD-0004", titel: "Markus Neumann", person: "Markus Neumann", firma: "", telefon: "0170 9988776", email: "neumann@example.de", ort: "Hilden", wunsch: "Dach undicht über dem Badezimmer, Wasserfleck an der Decke. Bitte bald anrufen.", status: "Neu", datum: "2026-12-06", kunde: "" },
 		{ name: "CRM-LEAD-0003", titel: "Kita Sonnenschein e. V.", person: "Frau Albers", firma: "Kita Sonnenschein e. V.", telefon: "02173 123456", email: "", ort: "Langenfeld", wunsch: "Flachdach Gartenhaus neu abdichten, ca. 25 m²", status: "In Kontakt", datum: "2026-12-01", kunde: "" },
@@ -190,6 +222,7 @@ export function belegeAufruf(methode, url, d, betrieb, kunden) {
 		case "rechnung_aus_angebot": {
 			const q2 = finden(s.angebote, d.name);
 			if (q2.rechnungen.length) return ok(q2.rechnungen[0]);
+			if (q2.auftraege.length) return ok(auftragRechnung(betrieb, finden(s.auftraege, q2.auftraege[0])));
 			q2.entwurf = false;
 			q2.abgelehnt = false;
 			const r = neu(betrieb, "rechnung", q2.kunde, q2.kunde_name, heute(), q2.positionen, { angebote: [q2.name], notiz: q2.notiz });
@@ -211,6 +244,59 @@ export function belegeAufruf(methode, url, d, betrieb, kunden) {
 			liste.splice(i, 1);
 			return ok(true);
 		}
+		case "auftraege_liste": {
+			const f = { offen: (x) => !["Erledigt", "Abgerechnet"].includes(x), erledigt: (x) => x === "Erledigt", abgerechnet: (x) => x === "Abgerechnet" }[q("filter")];
+			const ich = Object.keys(MITARBEITER).length && q("meine") === "1" ? MITARBEITER[betrieb][0].benutzer : null;
+			const name = (b) => MITARBEITER[betrieb].find((m) => m.benutzer === b)?.name || b;
+			const liste = s.auftraege
+				.filter((a) => !f || f(auftragStatus(betrieb, a)))
+				.filter((a) => !ich || a.wer.includes(ich))
+				.filter((a) => !suche || `${a.name} ${a.kunde_name}`.toLowerCase().includes(suche))
+				.sort((x, y) => (q("filter") === "offen" ? x.ende.localeCompare(y.ende) : 0));
+			return ok({ auftraege: liste.map((a) => ({ name: a.name, kunde: a.kunde, kunde_name: a.kunde_name, beginn: a.beginn, ende: a.ende, ort: kunden.find((k) => k.name === a.kunde)?.ort || "", wer: a.wer.map(name), betrag: a.summen.brutto, status: auftragStatus(betrieb, a) })), mehr: false });
+		}
+		case "auftrag_ansehen": {
+			const a = finden(s.auftraege, q("name"));
+			if (!a) return nichtDa();
+			const k = kunden.find((x) => x.name === a.kunde) || {};
+			return ok({ ...a, status: auftragStatus(betrieb, a), adresse: { strasse: k.strasse || "", plz: k.plz || "", ort: k.ort || "" }, telefon: k.telefon || "",
+				wer: a.wer.map((b) => MITARBEITER[betrieb].find((m) => m.benutzer === b) || { benutzer: b, name: b }), pdf: "/files/muster.pdf",
+				rechnungen: a.rechnungen.map((n) => { const r = finden(s.rechnungen, n); return { name: n, status: status(r), betrag: r.summen.brutto }; }), darf_aendern: true });
+		}
+		case "mitarbeiter":
+			return ok(MITARBEITER[betrieb]);
+		case "auftrag_anlegen": {
+			const daten = d.daten || {};
+			const k = kunden.find((x) => x.name === daten.kunde);
+			if (!k) return fehler("Bitte einen Kunden wählen.");
+			const roh = (daten.positionen || []).filter((p) => p.leistung || p.beschreibung);
+			if (!roh.length) return fehler("Bitte mindestens eine Position eintragen.");
+			const a = auftragNeu(betrieb, k.name, k.titel, positionen(betrieb, roh), { beginn: daten.datum || "", ende: daten.bis || "", notiz: daten.notiz || "" });
+			return ok(a.name);
+		}
+		case "auftrag_aus_angebot": {
+			const q2 = finden(s.angebote, d.name);
+			if (q2.auftraege.length) return ok(q2.auftraege[0]);
+			q2.entwurf = false; q2.abgelehnt = false;
+			const a = auftragNeu(betrieb, q2.kunde, q2.kunde_name, q2.positionen, { angebote: [q2.name], notiz: q2.notiz });
+			q2.auftraege.push(a.name);
+			return ok(a.name);
+		}
+		case "auftrag_planen": {
+			const a = finden(s.auftraege, d.name);
+			const p2 = d.daten || {};
+			if (p2.beginn && p2.ende && p2.ende < p2.beginn) return fehler("„Fertig bis“ darf nicht vor dem Beginn liegen.");
+			Object.assign(a, { beginn: p2.beginn || "", ende: p2.ende || "", notiz: p2.notiz || "", wer: p2.wer || [] });
+			return belegeAufruf("auftrag_ansehen", new URL(`http://x/?name=${encodeURIComponent(a.name)}`), {}, betrieb, kunden);
+		}
+		case "auftrag_erledigt": {
+			const a = finden(s.auftraege, d.name);
+			a.erledigt = !!d.erledigt;
+			a.erledigt_am = a.erledigt ? heute() : "";
+			return ok(auftragStatus(betrieb, a));
+		}
+		case "rechnung_aus_auftrag":
+			return ok(auftragRechnung(betrieb, finden(s.auftraege, d.name)));
 		case "anfragen_liste": {
 			const f = FILTER_ANFRAGE[q("filter")];
 			const liste = s.anfragen.filter((a) => !f || f(a.status)).filter((a) => !suche || `${a.titel} ${a.telefon} ${a.ort}`.toLowerCase().includes(suche));

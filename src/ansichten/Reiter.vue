@@ -2,7 +2,7 @@
 // Ein Reiter der Branche: eigene SDT-Seite, wo es sie schon gibt, sonst Erklärung und klassische Ansicht.
 import { computed, defineAsyncComponent, h, ref, type Component } from "vue";
 import { useRoute } from "vue-router";
-import type { BelegArt } from "../belege";
+import type { BelegArt, EditorArt } from "../belege";
 import { ExternalLink, CircleHelp } from "lucide-vue-next";
 import Fenster from "../bausteine/Fenster.vue";
 import { klassischUrl, slug } from "../klassisch";
@@ -27,10 +27,12 @@ const SEITEN: Record<string, Component> = {
 	anfragen: defineAsyncComponent(() => import("./anfragen/AnfragenListe.vue")),
 	angebote: () => h(BelegListe, { art: "angebot" }),
 	rechnungen: () => h(BelegListe, { art: "rechnung" }),
+	auftraege: defineAsyncComponent(() => import("./auftraege/AuftraegeListe.vue")),
 };
 const KundeAnsicht = defineAsyncComponent(() => import("./kunden/KundeAnsicht.vue"));
 const AnfrageAnsicht = defineAsyncComponent(() => import("./anfragen/AnfrageAnsicht.vue"));
 const BelegAnsicht = defineAsyncComponent(() => import("./belege/BelegAnsicht.vue"));
+const AuftragAnsicht = defineAsyncComponent(() => import("./auftraege/AuftragAnsicht.vue"));
 const BelegEditor = defineAsyncComponent(() => import("./belege/BelegEditor.vue"));
 const BELEGART: Record<string, BelegArt> = { angebote: "angebot", rechnungen: "rechnung" };
 const route = useRoute();
@@ -51,6 +53,12 @@ const ETAPPE: Record<string, string> = {
 	</section>
 	<section v-else-if="reiter && id === 'anfragen' && name">
 		<AnfrageAnsicht :key="name" :name="name" />
+	</section>
+	<section v-else-if="reiter && id === 'auftraege' && name === 'neu'">
+		<BelegEditor :key="route.fullPath" :art="('auftrag' as EditorArt)" :kunde="query('kunde')" />
+	</section>
+	<section v-else-if="reiter && id === 'auftraege' && name">
+		<AuftragAnsicht :key="name" :name="name" />
 	</section>
 	<section v-else-if="reiter && art && name === 'neu'">
 		<BelegEditor :key="route.fullPath" :art="art" :kunde="query('kunde')" />

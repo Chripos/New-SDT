@@ -112,7 +112,7 @@ const neu = () => router.push(`/r/${a.value.reiter}/neu`);
 			<template v-else-if="filter !== 'alle'"><p>Hier ist gerade nichts.</p></template>
 			<template v-else>
 				<p>Noch keine {{ a.mehrzahl }}.</p>
-				<button type="button" class="knopf knopf-gold" @click="neu"><Plus :size="18" /> Erstes {{ a.einzahl }} schreiben</button>
+				<button type="button" class="knopf knopf-gold" @click="neu"><Plus :size="18" /> {{ a.erstes }}</button>
 			</template>
 		</div>
 		<p v-if="laedt" class="leer">Einen Moment …</p>

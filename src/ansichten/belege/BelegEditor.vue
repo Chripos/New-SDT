@@ -5,12 +5,12 @@ import { useRouter } from "vue-router";
 import { ArrowLeft, Info } from "lucide-vue-next";
 import { holen, senden } from "../../api";
 import { euro } from "../../format";
-import { ART, heute, plusTage, type Beleg, type BelegArt } from "../../belege";
+import { ART, heute, plusTage, type Beleg, type EditorArt } from "../../belege";
 import { useWoerter } from "../../woerter";
 import KundeWahl from "../../bausteine/KundeWahl.vue";
 import Positionen, { type Zeile } from "../../bausteine/Positionen.vue";
 
-const props = defineProps<{ art: BelegArt; name?: string; kunde?: string }>();
+const props = defineProps<{ art: EditorArt; name?: string; kunde?: string }>();
 const a = computed(() => ART[props.art]);
 const w = useWoerter();
 const router = useRouter();
@@ -19,7 +19,7 @@ const d = reactive({
 	kunde: props.kunde || "",
 	kunde_titel: "",
 	datum: heute(),
-	bis: plusTage(heute(), props.art === "angebot" ? 30 : 14),
+	bis: plusTage(heute(), { angebot: 30, rechnung: 14, auftrag: 7 }[props.art]),
 	notiz: "",
 });
 const zeilen = ref<Zeile[]>([{ leistung: "", titel: "", beschreibung: "", menge: 1, einheit: "", preis: 0 }]);
@@ -85,8 +85,8 @@ const zurueck = computed(() => (props.name ? `/r/${a.value.reiter}/${encodeURICo
 </script>
 
 <template>
-	<router-link :to="zurueck" class="zurueck"><ArrowLeft :size="18" /> {{ name ? "Zurück" : `Alle ${a.mehrzahl}` }}</router-link>
-	<h1>{{ name ? `${a.einzahl} ${name} ändern` : `Neues ${a.einzahl}` }}</h1>
+	<router-link :to="zurueck" class="zurueck"><ArrowLeft :size="18" /> {{ name ? "Zurück" : art === "auftrag" ? w.auftraege : `Alle ${a.mehrzahl}` }}</router-link>
+	<h1>{{ name ? `${a.einzahl} ${name} ändern` : art === "auftrag" ? `Neuer ${w.auftrag}` : a.neu }}</h1>
 	<p v-if="fehler && !bereit" class="fehlertext" role="alert">{{ fehler }}</p>
 
 	<form v-if="bereit" class="formular" @submit.prevent="speichern">
@@ -96,7 +96,7 @@ const zurueck = computed(() => (props.name ? `/r/${a.value.reiter}/${encodeURICo
 					<span>{{ w.kunde }} *</span>
 					<KundeWahl v-model="d.kunde" :titel="d.kunde_titel" />
 				</div>
-				<label class="feld">{{ art === "angebot" ? "Angebotsdatum" : "Rechnungsdatum" }} <input v-model="d.datum" type="date" required /></label>
+				<label class="feld">{{ a.datumText }} <input v-model="d.datum" type="date" required /></label>
 				<label class="feld">
 					{{ a.bisText }}
 					<input v-model="d.bis" type="date" :min="d.datum" />
@@ -115,7 +115,8 @@ const zurueck = computed(() => (props.name ? `/r/${a.value.reiter}/${encodeURICo
 
 		<section class="karte block">
 			<label class="feld">
-				Text unter den Positionen <small>z. B. Ausführungszeitraum, Hinweise, Dank</small>
+				<template v-if="art === 'auftrag'">Was ist zu tun? <small>Hinweise für die Mitarbeiter, z. B. Zugang, Material, Besonderheiten</small></template>
+				<template v-else>Text unter den Positionen <small>z. B. Ausführungszeitraum, Hinweise, Dank</small></template>
 				<textarea v-model="d.notiz" rows="3"></textarea>
 			</label>
 		</section>
@@ -125,7 +126,7 @@ const zurueck = computed(() => (props.name ? `/r/${a.value.reiter}/${encodeURICo
 			<p v-if="fehler" class="fehlertext" role="alert">{{ fehler }}</p>
 			<div class="knoepfe">
 				<router-link :to="zurueck" class="knopf knopf-leise">Abbrechen</router-link>
-				<button type="submit" class="knopf knopf-gold" :disabled="laeuft">{{ laeuft ? "Speichere …" : "Als Entwurf speichern" }}</button>
+				<button type="submit" class="knopf knopf-gold" :disabled="laeuft">{{ laeuft ? "Speichere …" : art === "auftrag" ? `${w.auftrag} anlegen` : "Als Entwurf speichern" }}</button>
 			</div>
 		</div>
 	</form>

@@ -1,6 +1,8 @@
 // Gemeinsames für Anfragen, Angebote und Rechnungen: Typen, Status-Farben und Erklärungen.
 
 export type BelegArt = "angebot" | "rechnung";
+/** Auch Arbeitsaufträge werden mit dem Beleg-Editor angelegt. */
+export type EditorArt = BelegArt | "auftrag";
 
 export interface Position {
 	leistung: string;
@@ -53,6 +55,7 @@ export interface Beleg {
 	pdf: string;
 	rechnungen?: string[];
 	angebote?: string[];
+	auftraege?: string[];
 	e_rechnung?: ERechnung | null;
 	zahlungen?: { name: string; datum: string; betrag: number; art: string }[];
 	darf_aendern: boolean;
@@ -72,6 +75,10 @@ export const ART = {
 		reiter: "angebote",
 		einzahl: "Angebot",
 		mehrzahl: "Angebote",
+		neu: "Neues Angebot",
+		dieses: "Dieses Angebot",
+		erstes: "Erstes Angebot schreiben",
+		datumText: "Angebotsdatum",
 		liste: "sdt.belege.angebote_liste",
 		ansehen: "sdt.belege.angebot_ansehen",
 		speichern: "sdt.belege.angebot_speichern",
@@ -81,10 +88,27 @@ export const ART = {
 		reiter: "rechnungen",
 		einzahl: "Rechnung",
 		mehrzahl: "Rechnungen",
+		neu: "Neue Rechnung",
+		dieses: "Diese Rechnung",
+		erstes: "Erste Rechnung schreiben",
+		datumText: "Rechnungsdatum",
 		liste: "sdt.belege.rechnungen_liste",
 		ansehen: "sdt.belege.rechnung_ansehen",
 		speichern: "sdt.belege.rechnung_speichern",
 		bisText: "Zahlbar bis",
+	},
+	auftrag: {
+		reiter: "auftraege",
+		einzahl: "Auftrag",
+		mehrzahl: "Aufträge",
+		neu: "Neuer Auftrag",
+		dieses: "Diesen Auftrag",
+		erstes: "Ersten Auftrag anlegen",
+		datumText: "Beginn",
+		liste: "sdt.auftraege.auftraege_liste",
+		ansehen: "sdt.auftraege.auftrag_ansehen",
+		speichern: "sdt.auftraege.auftrag_anlegen",
+		bisText: "Fertig bis",
 	},
 } as const;
 
@@ -103,6 +127,13 @@ export const statusFarbe = (s: string) =>
 			Verschickt: "gelb",
 			Neu: "blau",
 			"In Kontakt": "gelb",
+			Geplant: "blau",
+			"In Arbeit": "gelb",
+			"Verspätet": "rot",
+			Erledigt: "gruen",
+			Abgerechnet: "grau",
+			Pausiert: "grau",
+			Abgeschlossen: "grau",
 		}) as Record<string, string>
 	)[s] || "grau";
 
@@ -124,6 +155,13 @@ export const STATUS_HILFE: Record<string, string> = {
 	"Angebot geschrieben": "Zu dieser Anfrage gibt es schon ein Angebot.",
 	"Ist Kunde": "Aus der Anfrage ist schon ein Kunde geworden.",
 	Abgesagt: "Daraus wird nichts. Die Anfrage bleibt zur Übersicht gespeichert.",
+	Geplant: "Der Auftrag steht, die Arbeit hat noch nicht begonnen. Unter „Planen“ legst du fest, wann und wer.",
+	"In Arbeit": "Der Beginn ist erreicht. Ist alles fertig, auf „Arbeit erledigt“ klicken.",
+	"Verspätet": "„Fertig bis“ ist vorbei, aber die Arbeit ist noch nicht als erledigt gemeldet. Neu planen oder erledigt melden.",
+	Erledigt: "Die Arbeit ist fertig. Jetzt die Rechnung schreiben.",
+	Abgerechnet: "Die Rechnung ist gebucht. Für diesen Auftrag ist nichts mehr zu tun.",
+	Pausiert: "Der Auftrag ruht gerade.",
+	Abgeschlossen: "Der Auftrag wurde abgeschlossen.",
 };
 
 export function heute(): string {
