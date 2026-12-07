@@ -46,3 +46,10 @@ export async function seitenleiste(page: Page) {
 	if (await menue.isVisible()) await menue.click();
 	return page.getByRole("navigation", { name: "Reiter" });
 }
+
+/** Die Sitzung, wie der Server sie gerade liefert (gegen eine echte Testversion maßgeblich). */
+export async function erwarteteSitzung(page: Page, b: Betrieb) {
+	if (!echt) return sitzungen[b];
+	const antwort = await page.request.get("/api/method/sdt.oberflaeche.sitzung");
+	return (await antwort.json()).message;
+}

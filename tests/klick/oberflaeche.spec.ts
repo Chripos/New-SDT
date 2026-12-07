@@ -5,7 +5,7 @@
 //  - Alles, was wie ein Knopf aussieht, führt zu etwas (Erklär-Fenster, Formular oder Seite).
 //  - ERPNext-Pfade (/app, /desk) sind für Nutzer nicht erreichbar.
 import { expect, test } from "@playwright/test";
-import { anmelden, echt, konsoleBeobachten, seitenleiste, sitzungen, type Betrieb } from "./hilfen";
+import { anmelden, echt, erwarteteSitzung, konsoleBeobachten, seitenleiste, sitzungen, type Betrieb } from "./hilfen";
 
 const BETRIEBE: Betrieb[] = echt ? ["dachdecker"] : ["dachdecker", "massage"];
 
@@ -27,15 +27,15 @@ test("Ohne Anmeldung führt jede Adresse zur Anmeldung", async ({ page }) => {
 
 for (const b of BETRIEBE) {
 	const s = sitzungen[b];
-	const reiter: { id: string; label: string }[] = s.reiter;
 
 	test.describe(`${s.betrieb.branche} (${s.betrieb.firma})`, () => {
 		test("Anmelden, Seitenleiste zeigt genau die Reiter der Branche", async ({ page }) => {
 			const fehler = konsoleBeobachten(page);
 			await anmelden(page, b);
+			const soll: { label: string }[] = (await erwarteteSitzung(page, b)).reiter;
 			const nav = await seitenleiste(page);
-			for (const r of reiter) await expect(nav.getByRole("link", { name: r.label, exact: true })).toBeVisible();
-			await expect(nav.getByRole("link")).toHaveCount(reiter.length);
+			for (const r of soll) await expect(nav.getByRole("link", { name: r.label, exact: true })).toBeVisible();
+			await expect(nav.getByRole("link")).toHaveCount(soll.length);
 			expect(fehler, "Fehler in der Browser-Konsole").toEqual([]);
 		});
 
@@ -58,7 +58,8 @@ for (const b of BETRIEBE) {
 		test("Jeder Reiter öffnet sich und erklärt sich selbst", async ({ page }) => {
 			const fehler = konsoleBeobachten(page);
 			await anmelden(page, b);
-			for (const r of reiter.filter((x) => x.id !== "start")) {
+			const soll: { id: string; label: string }[] = (await erwarteteSitzung(page, b)).reiter;
+			for (const r of soll.filter((x) => x.id !== "start")) {
 				const nav = await seitenleiste(page);
 				await nav.getByRole("link", { name: r.label, exact: true }).click();
 				await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText(r.label);
