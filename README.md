@@ -33,6 +33,23 @@ Anmelden: `chef@musterdach.example` (Dachdecker) oder `lena@massage-sommer.examp
 
 Gegen ein echtes ERPNext: `SDT_ERP=http://localhost:8090 npm run dev` (Wartungszugang aus `sdt-app/docker`).
 
+## Klicktests (Playwright)
+
+Automatische Tests, die die Oberfläche wie ein Nutzer bedienen, auf Rechner und Handy:
+Anmeldung, Reiter je Branche (keine fremden Branchenwörter, kein „Mitarbeiter“ bei Allein-Betrieben),
+Erklär-Fenster, Kacheln der Startseite, Kunden suchen/anlegen, ERPNext-Pfade gesperrt, keine Fehler in der Konsole.
+
+```bash
+npx playwright install chromium   # einmalig, lädt den Test-Browser
+npm run test:klick                # startet Muster-Server und Oberfläche selbst
+npm run test:klick:zeigen         # mit sichtbarem Browser zum Zuschauen
+npm run test:klick:bericht        # Bericht mit Bildern öffnen
+```
+
+Gegen eine echte Testversion (z. B. Gärtner auf Port 8083):
+`SDT_ADRESSE=http://localhost:8083 SDT_BENUTZER=... SDT_PASSWORT=... npm run test:klick`
+(Tests, die Daten anlegen, laufen dann nicht.)
+
 ## Bauen und starten (mit sdt-app)
 
 ```bash
