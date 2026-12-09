@@ -96,7 +96,7 @@ createServer((req, res) => {
 				return json(res, 200, { message: k.name });
 			}
 		}
-		if (p.startsWith("/api/method/sdt.belege.") || p.startsWith("/api/method/sdt.auftraege.")) {
+		if (p.startsWith("/api/method/sdt.belege.") || p.startsWith("/api/method/sdt.auftraege.") || p.startsWith("/api/method/sdt.projekte.")) {
 			if (!betrieb) return json(res, 403, { exc_type: "PermissionError" });
 			if (req.method === "POST" && req.headers["x-frappe-csrf-token"] !== "muster") return json(res, 400, { exc_type: "CSRFTokenError" });
 			const r = belegeAufruf(p.split(".").pop(), url, body ? JSON.parse(body) : {}, betrieb, kunden[betrieb]);

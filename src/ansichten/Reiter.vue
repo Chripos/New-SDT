@@ -33,9 +33,13 @@ const KundeAnsicht = defineAsyncComponent(() => import("./kunden/KundeAnsicht.vu
 const AnfrageAnsicht = defineAsyncComponent(() => import("./anfragen/AnfrageAnsicht.vue"));
 const BelegAnsicht = defineAsyncComponent(() => import("./belege/BelegAnsicht.vue"));
 const AuftragAnsicht = defineAsyncComponent(() => import("./auftraege/AuftragAnsicht.vue"));
+const ProjekteListe = defineAsyncComponent(() => import("./projekte/ProjekteListe.vue"));
+const ProjektAnsicht = defineAsyncComponent(() => import("./projekte/ProjektAnsicht.vue"));
 const BelegEditor = defineAsyncComponent(() => import("./belege/BelegEditor.vue"));
 const BELEGART: Record<string, BelegArt> = { angebote: "angebot", rechnungen: "rechnung" };
 const route = useRoute();
+// Spezialreiter mit Projekt dahinter (Aufmaß, Baustellen, Anlagen …): eigene SDT-Seite
+const istProjekt = computed(() => props.id === "spezial" && reiter.value?.ziel === "Project");
 const art = computed(() => BELEGART[props.id]);
 const query = (k: string) => (typeof route.query[k] === "string" ? (route.query[k] as string) : undefined);
 const hilfe = ref(false);
@@ -54,6 +58,9 @@ const ETAPPE: Record<string, string> = {
 	<section v-else-if="reiter && id === 'anfragen' && name">
 		<AnfrageAnsicht :key="name" :name="name" />
 	</section>
+	<section v-else-if="reiter && istProjekt && name">
+		<ProjektAnsicht :key="name" :name="name" :label="reiter.label" />
+	</section>
 	<section v-else-if="reiter && id === 'auftraege' && name === 'neu'">
 		<BelegEditor :key="route.fullPath" :art="('auftrag' as EditorArt)" :kunde="query('kunde')" />
 	</section>
@@ -69,7 +76,7 @@ const ETAPPE: Record<string, string> = {
 	<section v-else-if="reiter && art && name">
 		<BelegAnsicht :key="name" :art="art" :name="name" />
 	</section>
-	<section v-else-if="reiter && SEITEN[id]">
+	<section v-else-if="reiter && (SEITEN[id] || istProjekt)">
 		<header class="kopf">
 			<span class="symbol"><Symbol :name="reiter.icon" :groesse="28" /></span>
 			<h1>{{ reiter.label }}</h1>
@@ -77,7 +84,8 @@ const ETAPPE: Record<string, string> = {
 				<CircleHelp :size="20" /> <span>Erklärung</span>
 			</button>
 		</header>
-		<component :is="SEITEN[id]" :key="id" />
+		<ProjekteListe v-if="istProjekt" :label="reiter.label" />
+		<component :is="SEITEN[id]" v-else :key="id" />
 		<Fenster v-if="hilfe" :titel="reiter.label" @zu="hilfe = false">
 			<p class="hilfe-text">{{ erklaerung?.text || reiter.hilfe }}</p>
 			<ul v-if="erklaerung?.punkte?.length" class="hilfe-punkte">

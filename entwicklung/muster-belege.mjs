@@ -91,6 +91,37 @@ function auftragRechnung(betrieb, a) {
 	return r.name;
 }
 
+// Projekte mit Aufmaß
+const projekte = { dachdecker: [], massage: [] };
+function zeileRechnen(z) {
+	const n = +z.anzahl || 1, l = +z.laenge || 0, b = +z.breite || 0;
+	let m = n, e = "Stück";
+	if (l && b) [m, e] = [n * l * b, "m²"];
+	else if (l || b) [m, e] = [n * (l || b), "m"];
+	return { menge: Math.round((z.abzug ? -m : m) * 1000) / 1000, einheit: e };
+}
+function projektZusammen(betrieb, zeilen) {
+	const m = new Map();
+	for (const z of zeilen) {
+		if (!z.leistung) continue;
+		const l = leistungen[betrieb].find((x) => x.code === z.leistung);
+		const s = m.get(z.leistung) || { leistung: z.leistung, name: l.name, menge: 0, einheit: l.einheit, aufmass_einheit: z.einheit, preis: l.preis, summe: 0 };
+		s.menge += z.menge;
+		m.set(z.leistung, s);
+	}
+	return [...m.values()].map((s) => ({ ...s, menge: r2(Math.max(0, s.menge)), summe: r2(Math.max(0, s.menge) * s.preis) }));
+}
+projekte.dachdecker.push({
+	name: "PROJ-0007", titel: "Dach Becker, Lindenweg", kunde: "Familie Becker", adresse: "", notiz: "Satteldach, Neigung ca. 40°. Dachfenster bleibt.", status: "Läuft", datum: "2026-12-04",
+	zeilen: [
+		{ bezeichnung: "Dachfläche Süd", leistung: "DACH-STEIL", anzahl: 1, laenge: 11.5, breite: 6.2, abzug: false },
+		{ bezeichnung: "Dachfläche Nord", leistung: "DACH-STEIL", anzahl: 1, laenge: 11.5, breite: 6.2, abzug: false },
+		{ bezeichnung: "Dachfenster", leistung: "DACH-STEIL", anzahl: 1, laenge: 0.94, breite: 1.4, abzug: true },
+		{ bezeichnung: "Traufe beidseitig", leistung: "DACH-RINNE", anzahl: 2, laenge: 11.5, breite: null, abzug: false },
+		{ bezeichnung: "Gerüst Giebelseiten", leistung: "GERUEST", anzahl: 2, laenge: 9, breite: 7.5, abzug: false },
+	].map((z) => ({ ...z, ...zeileRechnen(z) })),
+}, { name: "PROJ-0006", titel: "Gartenhaus Kita Sonnenschein", kunde: "", adresse: "Am Spielplatz 4\n40764 Langenfeld", notiz: "", status: "Läuft", datum: "2026-12-02", zeilen: [] });
+
 // Startbestand
 (() => {
 	const d = "dachdecker";
@@ -297,6 +328,48 @@ export function belegeAufruf(methode, url, d, betrieb, kunden) {
 		}
 		case "rechnung_aus_auftrag":
 			return ok(auftragRechnung(betrieb, finden(s.auftraege, d.name)));
+		case "projekte_liste": {
+			const f = { laeuft: (x) => x === "Läuft", fertig: (x) => x === "Fertig" }[q("filter")];
+			const liste = projekte[betrieb].filter((p) => !f || f(p.status)).filter((p) => !suche || `${p.titel} ${p.adresse}`.toLowerCase().includes(suche));
+			return ok({ projekte: liste.map((p) => ({ name: p.name, titel: p.titel, kunde: p.kunde, kunde_name: p.kunde, ort: (p.adresse || kunden.find((k) => k.name === p.kunde)?.ort || "").split("\n").pop(), datum: p.datum, zeilen: p.zeilen.length, status: p.status })), mehr: false });
+		}
+		case "projekt_ansehen": {
+			const p = finden(projekte[betrieb], q("name"));
+			if (!p) return nichtDa();
+			const k = kunden.find((x) => x.name === p.kunde);
+			const adr = p.adresse || (k && k.strasse ? `${k.strasse}\n${k.plz} ${k.ort}` : "");
+			const angebote = s.angebote.filter((b) => b.projekt === p.name);
+			return ok({ ...p, kunde_name: p.kunde, adresse: adr, eigene_adresse: !!p.adresse,
+				zeilen: p.zeilen.map((z) => ({ ...z, leistung_name: leistungen[betrieb].find((l) => l.code === z.leistung)?.name || "" })),
+				zusammenfassung: projektZusammen(betrieb, p.zeilen),
+				angebote: angebote.map((b) => ({ name: b.name, datum: b.datum, betrag: b.summen.brutto, status: status(b) })),
+				auftraege: s.auftraege.filter((a) => a.angebote.some((n) => angebote.some((b) => b.name === n))).map((a) => a.name),
+				rechnungen: s.rechnungen.filter((r) => r.angebote.some((n) => angebote.some((b) => b.name === n))).map((r) => ({ name: r.name, status: status(r), betrag: r.summen.brutto })),
+				darf_aendern: true });
+		}
+		case "projekt_speichern": {
+			const daten = d.daten || {};
+			if (!daten.titel) return fehler("Bitte einen Namen eingeben.");
+			let p = d.name ? finden(projekte[betrieb], d.name) : null;
+			if (!p) { p = { name: `PROJ-00${10 + projekte[betrieb].length}`, status: "Läuft", datum: heute(), zeilen: [] }; projekte[betrieb].unshift(p); }
+			if ((daten.zeilen || []).some((z) => +z.laenge < 0 || +z.breite < 0 || +z.anzahl < 0)) return fehler("Maße dürfen nicht negativ sein. Für Fenster, Türen usw. „Abzug“ ankreuzen.");
+			Object.assign(p, { titel: daten.titel, kunde: daten.kunde || "", adresse: daten.adresse || "", notiz: daten.notiz || "" });
+			if (daten.zeilen) p.zeilen = daten.zeilen.filter((z) => z.bezeichnung || z.leistung || z.laenge).map((z) => ({ ...z, ...zeileRechnen(z) }));
+			return ok(p.name);
+		}
+		case "projekt_status": {
+			const p = finden(projekte[betrieb], d.name);
+			p.status = d.fertig ? "Fertig" : "Läuft";
+			return ok(p.status);
+		}
+		case "angebot_aus_aufmass": {
+			const p = finden(projekte[betrieb], d.name);
+			if (!p.kunde) return fehler("Bitte zuerst beim Projekt einen Kunden eintragen.");
+			const pos = projektZusammen(betrieb, p.zeilen).filter((x) => x.menge > 0);
+			if (!pos.length) return fehler("Im Aufmaß ist noch keiner Zeile eine Leistung zugeordnet.");
+			const b = neu(betrieb, "angebot", p.kunde, p.kunde, heute(), pos.map((x) => ({ leistung: x.leistung, menge: x.menge, preis: x.preis })), { projekt: p.name, notiz: `Grundlage: Aufmaß „${p.titel}“.` });
+			return ok(b.name);
+		}
 		case "anfragen_liste": {
 			const f = FILTER_ANFRAGE[q("filter")];
 			const liste = s.anfragen.filter((a) => !f || f(a.status)).filter((a) => !suche || `${a.titel} ${a.telefon} ${a.ort}`.toLowerCase().includes(suche));

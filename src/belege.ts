@@ -128,6 +128,9 @@ export const statusFarbe = (s: string) =>
 			Neu: "blau",
 			"In Kontakt": "gelb",
 			Geplant: "blau",
+			"Läuft": "blau",
+			Fertig: "gruen",
+			Abgebrochen: "grau",
 			"In Arbeit": "gelb",
 			"Verspätet": "rot",
 			Erledigt: "gruen",
@@ -161,6 +164,9 @@ export const STATUS_HILFE: Record<string, string> = {
 	Erledigt: "Die Arbeit ist fertig. Jetzt die Rechnung schreiben.",
 	Abgerechnet: "Die Rechnung ist gebucht. Für diesen Auftrag ist nichts mehr zu tun.",
 	Pausiert: "Der Auftrag ruht gerade.",
+	"Läuft": "Hier wird noch gemessen oder gearbeitet. Ist alles erledigt, auf „Fertig“ klicken.",
+	Fertig: "Abgeschlossen. Du kannst es jederzeit wieder öffnen.",
+	Abgebrochen: "Wurde abgebrochen und zählt nicht mehr mit.",
 	Abgeschlossen: "Der Auftrag wurde abgeschlossen.",
 };
 
