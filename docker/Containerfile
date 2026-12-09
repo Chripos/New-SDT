@@ -1,0 +1,17 @@
+# SDT-Oberfläche: bauen und mit nginx (Türsteher) ausliefern.
+#   docker build -f docker/Containerfile -t sdt-oberflaeche:dev .
+FROM node:22-alpine AS bau
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:1.29-alpine
+# SDT_ERP = ERPNext dahinter (Host:Port im Docker-Netz), wird beim Start eingesetzt
+ENV SDT_ERP=frontend:8080
+# Docker-eigener DNS, damit nginx den ERPNext-Container auch nach Neustarts findet
+RUN printf 'resolver 127.0.0.11 valid=10s ipv6=off;\n' > /etc/nginx/conf.d/00-resolver.conf
+COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=bau /app/dist /usr/share/nginx/html
+EXPOSE 80
