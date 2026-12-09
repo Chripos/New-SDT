@@ -14,6 +14,8 @@ server {
 
 	location ~ ^/(api|assets|files|private/files)/ {
 		proxy_pass $erp;
+		# Host weitergeben: bei mehreren Betrieben wählt ERPNext daran die Site
+		proxy_set_header Host $host;
 		proxy_set_header X-SDT-Oberflaeche 1;
 		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 		proxy_set_header X-Forwarded-Proto $scheme;
@@ -23,6 +25,8 @@ server {
 	# Live-Meldungen (später für den Aufgabenbereich)
 	location /socket.io {
 		proxy_pass $erp;
+		# Host weitergeben: bei mehreren Betrieben wählt ERPNext daran die Site
+		proxy_set_header Host $host;
 		proxy_http_version 1.1;
 		proxy_set_header Upgrade $http_upgrade;
 		proxy_set_header Connection "upgrade";
@@ -31,6 +35,8 @@ server {
 	# Übergang bis Etappe B: die bestehende SDT-Einrichtungsseite
 	location = /einrichtung {
 		proxy_pass $erp;
+		# Host weitergeben: bei mehreren Betrieben wählt ERPNext daran die Site
+		proxy_set_header Host $host;
 		proxy_set_header X-SDT-Oberflaeche 1;
 		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 	}
